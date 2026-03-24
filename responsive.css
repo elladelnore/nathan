@@ -1,0 +1,197 @@
+/* ══════════════════════════════════════════════════════════
+   DELNORE SMP — Responsive Styles
+   Mobile-first breakpoints
+   ══════════════════════════════════════════════════════════ */
+
+/* ── Mobile (default) ── */
+@media (max-width: 767px) {
+  .page {
+    padding: var(--space-base);
+    padding-top: calc(var(--nav-height) + var(--space-base));
+  }
+
+  h1 { font-size: var(--text-2xl); }
+  h2 { font-size: var(--text-xl); }
+  h3 { font-size: var(--text-lg); }
+
+  /* Nav collapses to hamburger */
+  .nav { padding: 0 var(--space-base); }
+  .nav-links { display: none; }
+  .nav-links.open {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: var(--nav-height);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--bg);
+    padding: var(--space-lg);
+    gap: var(--space-sm);
+    z-index: var(--z-dropdown);
+    border-top: 1px solid var(--border);
+  }
+  .nav-hamburger { display: flex; }
+
+  /* Grids go single column */
+  .grid-2,
+  .grid-3,
+  .grid-4 {
+    grid-template-columns: 1fr;
+  }
+
+  /* Form rows stack */
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  /* Kanban becomes horizontal scroll */
+  .kanban {
+    grid-template-columns: repeat(4, 280px);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: var(--space-base);
+    scroll-snap-type: x mandatory;
+  }
+
+  .kanban-column {
+    scroll-snap-align: start;
+    min-width: 280px;
+  }
+
+  /* Buttons go full width on mobile */
+  .btn-mobile-block {
+    width: 100%;
+  }
+
+  /* Modal takes more space */
+  .modal {
+    width: calc(100% - var(--space-base) * 2);
+    max-height: 90vh;
+    padding: var(--space-lg);
+  }
+
+  /* Tabs scroll horizontally */
+  .tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+  }
+
+  .tab {
+    flex-shrink: 0;
+  }
+
+  /* Table scrolls */
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Toast at bottom center */
+  .toast-container {
+    left: var(--space-base);
+    right: var(--space-base);
+    bottom: var(--space-base);
+  }
+
+  .toast {
+    min-width: auto;
+    width: 100%;
+  }
+
+  /* Prevent iOS zoom on inputs */
+  .form-input,
+  .form-select,
+  .form-textarea {
+    font-size: 16px;
+  }
+
+  /* iOS safe area */
+  .page {
+    padding-bottom: calc(var(--space-lg) + env(safe-area-inset-bottom));
+  }
+
+  /* Section headers stack */
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-sm);
+  }
+}
+
+/* ── Tablet (768px+) ── */
+@media (min-width: 768px) {
+  .nav-hamburger { display: none; }
+
+  .grid-2 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3 { grid-template-columns: repeat(2, 1fr); }
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ── Desktop (1024px+) ── */
+@media (min-width: 1024px) {
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid-4 { grid-template-columns: repeat(3, 1fr); }
+
+  /* Kanban back to 4 columns */
+  .kanban {
+    grid-template-columns: repeat(4, 1fr);
+    overflow-x: visible;
+  }
+}
+
+/* ── Wide Desktop (1280px+) ── */
+@media (min-width: 1280px) {
+  .grid-4 { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* ── Hamburger Icon ── */
+.nav-hamburger {
+  width: var(--touch-target);
+  height: var(--touch-target);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  padding: 12px;
+}
+
+.nav-hamburger span {
+  display: block;
+  width: 20px;
+  height: 2px;
+  background: var(--text);
+  border-radius: 1px;
+  transition: all var(--transition-fast);
+}
+
+/* ── Print Styles ── */
+@media print {
+  .nav,
+  .nav-hamburger,
+  .btn,
+  .toast-container,
+  .modal-backdrop {
+    display: none !important;
+  }
+
+  body {
+    background: white;
+    color: black;
+  }
+
+  .page {
+    padding-top: 0;
+    max-width: none;
+  }
+
+  .card {
+    border: 1px solid #ddd;
+    background: white;
+    break-inside: avoid;
+  }
+}

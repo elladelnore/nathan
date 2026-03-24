@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brand Wizard — DELNORE Brand Engine</title>
+  <link id="dynamic-fonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/core.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/engine.css">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="nav">
+    <div class="flex items-center gap-md">
+      <a href="index.html" class="nav-brand">DELNORE <span class="text-accent">Brand Engine</span></a>
+    </div>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link">Library</a>
+      <a href="generate.html" class="nav-link">New Brand</a>
+    </div>
+    <div class="nav-hamburger">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="page" style="max-width: 800px">
+
+    <!-- Step Indicator -->
+    <div id="wizard-steps" class="wizard-steps"></div>
+
+    <!-- ═══════ STEP 1: Overview ═══════ -->
+    <div class="wizard-panel" data-step="1">
+      <h2 style="margin-bottom:var(--space-lg)">Brand Overview</h2>
+
+      <div class="form-group">
+        <label class="form-label" for="brand-name-input">Brand Name</label>
+        <input type="text" id="brand-name-input" class="form-input" placeholder="Enter brand name">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="brand-code-input">Internal Code</label>
+          <input type="text" id="brand-code-input" class="form-input" placeholder="e.g. KDN">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mode</label>
+          <div style="padding-top:var(--space-sm)"><span id="mode-badge" class="badge badge-accent">Ecosystem</span></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="brand-tagline-input">Tagline / Design Notes</label>
+        <textarea id="brand-tagline-input" class="form-textarea" rows="3" placeholder="One-liner or key design direction notes"></textarea>
+      </div>
+    </div>
+
+    <!-- ═══════ STEP 2: Colours ═══════ -->
+    <div class="wizard-panel" data-step="2">
+      <h2 style="margin-bottom:var(--space-lg)">Colour System</h2>
+
+      <!-- Ecosystem Mode: Core Grid -->
+      <div id="colour-ecosystem">
+        <p class="caption" style="margin-bottom:var(--space-lg)">Select a core from the DELNORE 17-core colour system. Secondary and accent colours are derived automatically.</p>
+        <div id="core-grid" class="core-grid"></div>
+      </div>
+
+      <!-- Independent Mode: Colour Pickers -->
+      <div id="colour-independent" class="hidden">
+        <p class="caption" style="margin-bottom:var(--space-lg)">Choose your brand colours. The purple filter is active — any purple hues will be automatically adjusted.</p>
+
+        <div class="form-group">
+          <label class="form-label">Primary Colour</label>
+          <div class="color-picker-wrap">
+            <input type="color" id="colour-primary" value="#3b82f6" onchange="syncColour('primary')">
+            <input type="text" id="hex-primary" class="color-input" value="#3b82f6" onchange="syncHex('primary')">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Secondary Colour</label>
+          <div class="color-picker-wrap">
+            <input type="color" id="colour-secondary" value="#09090b" onchange="syncColour('secondary')">
+            <input type="text" id="hex-secondary" class="color-input" value="#09090b" onchange="syncHex('secondary')">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Accent Colour</label>
+          <div class="color-picker-wrap">
+            <input type="color" id="colour-accent" value="#f97316" onchange="syncColour('accent')">
+            <input type="text" id="hex-accent" class="color-input" value="#f97316" onchange="syncHex('accent')">
+          </div>
+        </div>
+
+        <button class="btn btn-outline btn-sm" onclick="suggestPalette()">Suggest Harmony Palette</button>
+      </div>
+
+      <!-- Palette Preview (both modes) -->
+      <div id="palette-preview" class="palette-preview"></div>
+    </div>
+
+    <!-- ═══════ STEP 3: Typography ═══════ -->
+    <div class="wizard-panel" data-step="3">
+      <h2 style="margin-bottom:var(--space-lg)">Typography</h2>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="font-heading">Heading Font</label>
+          <select id="font-heading" class="form-select" onchange="Wizard.updateFontSpecimen()"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="font-body">Body Font</label>
+          <select id="font-body" class="form-select" onchange="Wizard.updateFontSpecimen()"></select>
+        </div>
+      </div>
+
+      <div class="font-specimen">
+        <p id="specimen-heading" class="font-specimen-heading">The Quick Brown Fox Jumps Over The Lazy Dog</p>
+        <p id="specimen-body" class="font-specimen-body">Typography is the art and technique of arranging type to make written language legible, readable and appealing when displayed. The arrangement of type involves selecting typefaces, point sizes, line lengths, line-spacing, and letter-spacing.</p>
+      </div>
+    </div>
+
+    <!-- ═══════ STEP 4: Voice & Tone ═══════ -->
+    <div class="wizard-panel" data-step="4">
+      <h2 style="margin-bottom:var(--space-lg)">Voice & Tone</h2>
+
+      <div class="form-group">
+        <label class="form-label" for="voice-desc">Voice Description</label>
+        <textarea id="voice-desc" class="form-textarea" rows="4" placeholder="Describe the brand voice — tone, personality, how it should sound"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Do's</label>
+        <div id="dos-list" class="dynamic-list"></div>
+        <button class="btn btn-ghost btn-sm btn-add-item" onclick="Wizard.addListItem('dos-list')">+ Add Do</button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Don'ts</label>
+        <div id="donts-list" class="dynamic-list"></div>
+        <button class="btn btn-ghost btn-sm btn-add-item" onclick="Wizard.addListItem('donts-list')">+ Add Don't</button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Reference Accounts</label>
+        <div id="refs-list" class="dynamic-list"></div>
+        <button class="btn btn-ghost btn-sm btn-add-item" onclick="Wizard.addRef()">+ Add Reference</button>
+      </div>
+    </div>
+
+    <!-- ═══════ STEP 5: Strategy ═══════ -->
+    <div class="wizard-panel" data-step="5">
+      <h2 style="margin-bottom:var(--space-lg)">Content Strategy</h2>
+
+      <div class="form-group">
+        <label class="form-label">Platforms</label>
+        <div id="platform-toggles" class="platform-toggles"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Content Types & Weekly Frequency</label>
+        <div class="content-type-row" style="margin-bottom:var(--space-xs)">
+          <span class="form-hint">Type</span>
+          <span class="form-hint text-center">/ week</span>
+          <span></span>
+        </div>
+        <div id="content-types-list"></div>
+        <button class="btn btn-ghost btn-sm btn-add-item" onclick="Wizard.addContentType()" style="margin-top:var(--space-sm)">+ Add Type</button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Content Pillars</label>
+        <div id="pillars-list" class="dynamic-list"></div>
+        <button class="btn btn-ghost btn-sm btn-add-item" onclick="Wizard.addListItem('pillars-list')">+ Add Pillar</button>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="caption-min">Caption Min (words)</label>
+          <input type="number" id="caption-min" class="form-input" min="0" max="500">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="caption-max">Caption Max (words)</label>
+          <input type="number" id="caption-max" class="form-input" min="0" max="500">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="hashtags-input">Fixed Hashtags</label>
+        <input type="text" id="hashtags-input" class="form-input" placeholder="#Brand, #Industry, #Niche">
+        <span class="form-hint">Comma-separated. These are appended to every post.</span>
+      </div>
+    </div>
+
+    <!-- ═══════ STEP 6: Team ═══════ -->
+    <div class="wizard-panel" data-step="6">
+      <h2 style="margin-bottom:var(--space-lg)">Team & Approval</h2>
+
+      <div class="form-group">
+        <label class="form-label">Team Members</label>
+        <div id="team-list" class="dynamic-list"></div>
+        <button class="btn btn-ghost btn-sm btn-add-item" onclick="Wizard.addTeamMember()">+ Add Member</button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="approval-rule">Approval Rule</label>
+        <select id="approval-rule" class="form-select">
+          <option value="any">Any one can approve</option>
+          <option value="majority">Majority must approve</option>
+          <option value="all">All must approve</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- ═══════ STEP 7: Review ═══════ -->
+    <div class="wizard-panel" data-step="7">
+      <h2 style="margin-bottom:var(--space-lg)">Review & Save</h2>
+      <div id="review-content"></div>
+    </div>
+
+    <!-- ═══════ Navigation ═══════ -->
+    <div class="wizard-nav">
+      <button id="wizard-prev" class="btn btn-ghost" onclick="Wizard.prev()">← Back</button>
+      <div class="flex gap-sm">
+        <button id="wizard-save" class="btn btn-primary hidden" onclick="Wizard.save()">Save to Library</button>
+        <button id="wizard-export" class="btn btn-outline hidden" onclick="Wizard.saveAndExport()" id="wizard-export-btn">Save & Export</button>
+        <button id="wizard-next" class="btn btn-primary" onclick="Wizard.next()">Next →</button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/colour-engine.js"></script>
+  <script src="js/presets.js"></script>
+  <script src="js/generator.js"></script>
+  <script src="js/wizard.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => Wizard.init());
+
+    // Colour picker sync helpers
+    function syncColour(type) {
+      const picker = document.getElementById('colour-' + type);
+      const hex = document.getElementById('hex-' + type);
+      if (picker && hex) {
+        const safe = ColourEngine.safeguard(picker.value);
+        hex.value = safe;
+        picker.value = safe;
+        if (ColourEngine.isPurple(picker.value)) {
+          Router.toast('Colour adjusted — purple is not used in DELNORE brands', 'warning');
+        }
+      }
+      Wizard.updatePalettePreview();
+    }
+
+    function syncHex(type) {
+      const picker = document.getElementById('colour-' + type);
+      const hex = document.getElementById('hex-' + type);
+      if (picker && hex && /^#[0-9a-fA-F]{6}$/.test(hex.value)) {
+        const safe = ColourEngine.safeguard(hex.value);
+        picker.value = safe;
+        hex.value = safe;
+        if (ColourEngine.isPurple(hex.value)) {
+          Router.toast('Colour adjusted — purple is not used in DELNORE brands', 'warning');
+        }
+      }
+      Wizard.updatePalettePreview();
+    }
+
+    function suggestPalette() {
+      const primary = document.getElementById('hex-primary')?.value || '#3b82f6';
+      const palette = ColourEngine.generatePalette(primary);
+      document.getElementById('colour-primary').value = palette.primary;
+      document.getElementById('hex-primary').value = palette.primary;
+      document.getElementById('colour-secondary').value = palette.secondary;
+      document.getElementById('hex-secondary').value = palette.secondary;
+      document.getElementById('colour-accent').value = palette.accent;
+      document.getElementById('hex-accent').value = palette.accent;
+      Wizard.updatePalettePreview();
+      Router.toast('Palette generated from primary colour', 'success');
+    }
+  </script>
+
+</body>
+</html>

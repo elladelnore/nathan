@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Preview — DELNORE Brand Engine</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/core.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/engine.css">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="nav">
+    <div class="flex items-center gap-md">
+      <a href="index.html" class="nav-brand">DELNORE <span class="text-accent">Brand Engine</span></a>
+    </div>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link">Library</a>
+      <a href="generate.html" class="nav-link">New Brand</a>
+    </div>
+    <div class="nav-hamburger">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="page-full" style="padding-top: calc(var(--nav-height) + var(--space-base))">
+
+    <!-- Toolbar -->
+    <div class="preview-toolbar" style="border-radius: var(--radius-lg) var(--radius-lg) 0 0">
+      <div class="flex items-center gap-md">
+        <h3 id="preview-title" style="font-size: var(--text-md)">Brand Guidelines Preview</h3>
+        <span id="preview-mode" class="badge badge-neutral"></span>
+      </div>
+      <div class="flex gap-sm">
+        <button class="btn btn-ghost btn-sm" onclick="editBrand()">Edit</button>
+        <button class="btn btn-outline btn-sm" onclick="downloadHTML()">Download HTML</button>
+        <button class="btn btn-outline btn-sm" onclick="printPreview()">Print / PDF</button>
+        <button class="btn btn-primary btn-sm" onclick="goExport()">Export Package</button>
+      </div>
+    </div>
+
+    <!-- Preview Frame -->
+    <div class="preview-frame" style="border-radius: 0 0 var(--radius-lg) var(--radius-lg)">
+      <iframe id="preview-iframe" title="Brand Guidelines Preview"></iframe>
+    </div>
+
+  </main>
+
+  <!-- Scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/colour-engine.js"></script>
+  <script src="js/export-guidelines.js"></script>
+  <script>
+    let currentBrand = null;
+    let currentSlug = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      currentSlug = Router.getParam('brand');
+      if (!currentSlug) {
+        currentSlug = State.getActiveBrand();
+      }
+
+      if (!currentSlug) {
+        Router.navigate('index.html');
+        return;
+      }
+
+      currentBrand = State.getBrand(currentSlug);
+      if (!currentBrand) {
+        Router.toast('Brand not found', 'danger');
+        Router.navigate('index.html');
+        return;
+      }
+
+      // Set title
+      document.getElementById('preview-title').textContent = currentBrand.name + ' — Guidelines';
+      const modeBadge = document.getElementById('preview-mode');
+      if (currentBrand.mode === 'ecosystem') {
+        modeBadge.textContent = 'Ecosystem';
+        modeBadge.className = 'badge badge-accent';
+      } else {
+        modeBadge.textContent = 'Independent';
+        modeBadge.className = 'badge badge-neutral';
+      }
+
+      // Render preview
+      const iframe = document.getElementById('preview-iframe');
+      const blobUrl = ExportGuidelines.getPreviewUrl(currentBrand);
+      iframe.src = blobUrl;
+    });
+
+    function editBrand() {
+      State.saveDraft({ ...currentBrand });
+      State.setActiveBrand(currentSlug);
+      Router.navigate('wizard.html?brand=' + currentSlug);
+    }
+
+    function downloadHTML() {
+      ExportGuidelines.download(currentBrand);
+      Router.toast('Guidelines HTML downloaded', 'success');
+    }
+
+    function printPreview() {
+      const iframe = document.getElementById('preview-iframe');
+      iframe.contentWindow.print();
+    }
+
+    function goExport() {
+      Router.navigate('export.html?brand=' + currentSlug);
+    }
+  </script>
+
+</body>
+</html>

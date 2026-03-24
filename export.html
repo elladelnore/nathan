@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Export — DELNORE Brand Engine</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/core.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/engine.css">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="nav">
+    <div class="flex items-center gap-md">
+      <a href="index.html" class="nav-brand">DELNORE <span class="text-accent">Brand Engine</span></a>
+    </div>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link">Library</a>
+      <a href="generate.html" class="nav-link">New Brand</a>
+    </div>
+    <div class="nav-hamburger">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="page" style="max-width: 900px">
+
+    <div class="section-header">
+      <div>
+        <h1 id="export-title">Export Brand Package</h1>
+        <p class="caption" id="export-subtitle" style="margin-top:var(--space-sm)"></p>
+      </div>
+      <a href="index.html" class="btn btn-ghost btn-sm">← Back to Library</a>
+    </div>
+
+    <!-- ═══════ 1. Social Platform Export ═══════ -->
+    <div class="card export-card" style="margin-bottom: var(--space-lg)">
+      <div class="export-card-icon">◈</div>
+      <h3>Social Platform Integration</h3>
+      <p class="caption" style="margin-bottom:var(--space-lg)">Push this brand directly into the DELNORE Social Media Platform as a configured client.</p>
+
+      <div class="flex gap-sm" style="margin-bottom:var(--space-lg)">
+        <button class="btn btn-primary" onclick="pushToSMP()">Push to Social Platform</button>
+        <button class="btn btn-outline" onclick="copySMPJson()">Copy JSON</button>
+      </div>
+
+      <details>
+        <summary class="label" style="cursor:pointer;margin-bottom:var(--space-sm)">Client Object Preview</summary>
+        <div id="smp-json" class="code-block" style="max-height:300px;overflow-y:auto"></div>
+      </details>
+
+      <details style="margin-top:var(--space-md)">
+        <summary class="label" style="cursor:pointer;margin-bottom:var(--space-sm)">Manual Paste Instructions</summary>
+        <div id="smp-paste" class="code-block" style="max-height:200px;overflow-y:auto"></div>
+      </details>
+    </div>
+
+    <!-- ═══════ 2. Brand Guidelines Export ═══════ -->
+    <div class="card export-card" style="margin-bottom: var(--space-lg)">
+      <div class="export-card-icon">◇</div>
+      <h3>Brand Guidelines Page</h3>
+      <p class="caption" style="margin-bottom:var(--space-lg)">Download a standalone HTML brand guidelines page. Self-contained with all styles inline.</p>
+
+      <div class="flex gap-sm">
+        <button class="btn btn-primary" onclick="downloadGuidelines()">Download HTML</button>
+        <button class="btn btn-outline" onclick="previewGuidelines()">Open Preview</button>
+      </div>
+    </div>
+
+    <!-- ═══════ 3. Social Suite Export ═══════ -->
+    <div class="card export-card" style="margin-bottom: var(--space-lg)">
+      <div class="export-card-icon">▷</div>
+      <h3>Social Media Suite Config</h3>
+      <p class="caption" style="margin-bottom:var(--space-lg)">Generate configuration and CLI command templates for automated posting via the Social Media Suite skill.</p>
+
+      <div class="flex gap-sm" style="margin-bottom:var(--space-lg)">
+        <button class="btn btn-primary" onclick="downloadSuiteConfig()">Download Config JSON</button>
+        <button class="btn btn-outline" onclick="copySuiteConfig()">Copy Config</button>
+      </div>
+
+      <!-- CLI Templates -->
+      <div id="cli-templates"></div>
+
+      <!-- Caption Helper -->
+      <div style="margin-top:var(--space-xl)">
+        <p class="label" style="margin-bottom:var(--space-sm)">Caption Helper</p>
+        <p class="form-hint" id="voice-reminder" style="margin-bottom:var(--space-sm);font-style:italic"></p>
+        <textarea id="caption-textarea" class="form-textarea" rows="4" placeholder="Write your caption here..." oninput="updateCaptionCount()"></textarea>
+        <div class="flex justify-between items-center" style="margin-top:var(--space-sm)">
+          <span id="caption-count" class="form-hint">0 words</span>
+          <button class="btn btn-ghost btn-sm" onclick="appendHashtags()">Append Hashtags</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/colour-engine.js"></script>
+  <script src="js/export-social-platform.js"></script>
+  <script src="js/export-guidelines.js"></script>
+  <script src="js/export-social-suite.js"></script>
+  <script>
+    let currentBrand = null;
+    let currentSlug = null;
+    let captionHelper = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      currentSlug = Router.getParam('brand');
+      if (!currentSlug) currentSlug = State.getActiveBrand();
+
+      if (!currentSlug) {
+        Router.navigate('index.html');
+        return;
+      }
+
+      currentBrand = State.getBrand(currentSlug);
+      if (!currentBrand) {
+        Router.toast('Brand not found', 'danger');
+        Router.navigate('index.html');
+        return;
+      }
+
+      // Header
+      document.getElementById('export-title').textContent = `Export — ${currentBrand.name}`;
+      document.getElementById('export-subtitle').textContent = `${currentBrand.mode === 'ecosystem' ? 'Ecosystem' : 'Independent'} · ${currentBrand.industry || 'custom'}`;
+
+      // SMP JSON preview
+      document.getElementById('smp-json').textContent = ExportSocialPlatform.toJSON(currentBrand);
+      document.getElementById('smp-paste').textContent = ExportSocialPlatform.getPasteInstructions(currentBrand);
+
+      // CLI templates
+      renderCLITemplates();
+
+      // Caption helper
+      captionHelper = ExportSocialSuite.getCaptionHelper(currentBrand);
+      document.getElementById('voice-reminder').textContent = `Voice: ${captionHelper.voice}`;
+    });
+
+    /* ── Social Platform ── */
+
+    function pushToSMP() {
+      const result = ExportSocialPlatform.pushToSocialPlatform(currentBrand);
+      if (result.success) {
+        Router.toast(result.message, 'success');
+      } else {
+        Router.toast(result.message, 'danger');
+      }
+    }
+
+    async function copySMPJson() {
+      await ExportSocialPlatform.copyToClipboard(currentBrand);
+      Router.toast('Client JSON copied to clipboard', 'success');
+    }
+
+    /* ── Guidelines ── */
+
+    function downloadGuidelines() {
+      ExportGuidelines.download(currentBrand);
+      Router.toast('Guidelines HTML downloaded', 'success');
+    }
+
+    function previewGuidelines() {
+      Router.navigate('preview.html?brand=' + currentSlug);
+    }
+
+    /* ── Social Suite ── */
+
+    function downloadSuiteConfig() {
+      ExportSocialSuite.downloadConfig(currentBrand);
+      Router.toast('Config JSON downloaded', 'success');
+    }
+
+    async function copySuiteConfig() {
+      const json = ExportSocialSuite.toJSON(currentBrand);
+      try {
+        await navigator.clipboard.writeText(json);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = json;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      Router.toast('Config JSON copied', 'success');
+    }
+
+    function renderCLITemplates() {
+      const templates = ExportSocialSuite.getCLITemplates(currentBrand);
+      const container = document.getElementById('cli-templates');
+
+      container.innerHTML = templates.map(t => `
+        <div style="margin-bottom:var(--space-lg)">
+          <p class="label" style="margin-bottom:var(--space-sm)">${t.label}</p>
+          <div class="code-block">${escHtml(t.command)}</div>
+        </div>
+      `).join('');
+    }
+
+    /* ── Caption Helper ── */
+
+    function updateCaptionCount() {
+      const text = document.getElementById('caption-textarea').value.trim();
+      const words = text ? text.split(/\s+/).length : 0;
+      const el = document.getElementById('caption-count');
+
+      const min = captionHelper?.minWords || 80;
+      const max = captionHelper?.maxWords || 220;
+
+      let colour = 'var(--text-tertiary)';
+      if (words > 0 && words < min) colour = 'var(--warning)';
+      else if (words >= min && words <= max) colour = 'var(--success)';
+      else if (words > max) colour = 'var(--danger)';
+
+      el.style.color = colour;
+      el.textContent = `${words} words (target: ${min}–${max})`;
+    }
+
+    function appendHashtags() {
+      const ta = document.getElementById('caption-textarea');
+      const hashtags = captionHelper?.hashtags || '';
+      if (hashtags && !ta.value.includes(hashtags)) {
+        ta.value = ta.value.trim() + '\n\n' + hashtags;
+        updateCaptionCount();
+        Router.toast('Hashtags appended', 'info');
+      }
+    }
+
+    function escHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str || '';
+      return div.innerHTML;
+    }
+  </script>
+
+</body>
+</html>

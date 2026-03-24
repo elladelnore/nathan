@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New Brand — DELNORE Brand Engine</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/core.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/engine.css">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="nav">
+    <div class="flex items-center gap-md">
+      <a href="index.html" class="nav-brand">DELNORE <span class="text-accent">Brand Engine</span></a>
+    </div>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link">Library</a>
+      <a href="generate.html" class="nav-link active">New Brand</a>
+    </div>
+    <div class="nav-hamburger">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="page" style="max-width: 720px">
+
+    <h1 style="margin-bottom: var(--space-sm)">Generate a Brand</h1>
+    <p class="caption" style="margin-bottom: var(--space-2xl)">Describe the brand and we'll generate a complete package — colours, voice, strategy, and guidelines.</p>
+
+    <!-- Mode Toggle -->
+    <div class="form-group">
+      <label class="form-label">Mode</label>
+      <div class="mode-toggle">
+        <button class="mode-btn active" data-mode="ecosystem" onclick="setMode('ecosystem')">
+          <span class="mode-btn-label">Ecosystem</span>
+          <span class="mode-btn-desc">Uses DELNORE 17-core system</span>
+        </button>
+        <button class="mode-btn" data-mode="independent" onclick="setMode('independent')">
+          <span class="mode-btn-label">Independent</span>
+          <span class="mode-btn-desc">Fully custom brand</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Brand Name -->
+    <div class="form-group">
+      <label class="form-label" for="brand-name">Brand Name</label>
+      <input type="text" id="brand-name" class="form-input" placeholder="e.g. KoreDNA, FitLab, The Grind Cafe">
+    </div>
+
+    <!-- Brief -->
+    <div class="form-group">
+      <label class="form-label" for="brand-brief">Brand Brief</label>
+      <textarea id="brand-brief" class="form-textarea" rows="6" placeholder="Describe the brand in a few sentences. Include industry, target audience, tone, and any colour preferences.
+
+Example: A bold fitness coaching app for busy professionals aged 25-40. Energetic and direct tone. Green and black palette. Focus on Instagram and TikTok."></textarea>
+      <span class="form-hint">The more detail you give, the better the generated brand will be.</span>
+    </div>
+
+    <!-- Industry Override -->
+    <div class="form-group">
+      <label class="form-label" for="industry-select">Industry (optional override)</label>
+      <select id="industry-select" class="form-select">
+        <option value="">Auto-detect from brief</option>
+      </select>
+      <span class="form-hint">Leave on auto-detect unless you want to force a specific industry preset.</span>
+    </div>
+
+    <!-- Generate Button -->
+    <div class="flex gap-md" style="margin-top: var(--space-xl)">
+      <button class="btn btn-primary btn-lg btn-block" onclick="handleGenerate()">
+        Generate Brand Package
+      </button>
+    </div>
+
+    <!-- Quick Starts -->
+    <div style="margin-top: var(--space-2xl)">
+      <p class="label" style="margin-bottom: var(--space-md)">Quick Starts</p>
+      <div class="grid grid-2 gap-md">
+        <button class="card card-clickable" onclick="quickStart('tech')">
+          <p class="card-title" style="font-size: var(--text-sm)">Tech / SaaS</p>
+          <p class="caption">Software platform or startup brand</p>
+        </button>
+        <button class="card card-clickable" onclick="quickStart('fitness')">
+          <p class="card-title" style="font-size: var(--text-sm)">Fitness</p>
+          <p class="caption">Gym, coaching, or wellness brand</p>
+        </button>
+        <button class="card card-clickable" onclick="quickStart('creative')">
+          <p class="card-title" style="font-size: var(--text-sm)">Creative / Design</p>
+          <p class="caption">Portfolio, agency, or studio brand</p>
+        </button>
+        <button class="card card-clickable" onclick="quickStart('food')">
+          <p class="card-title" style="font-size: var(--text-sm)">Food & Bev</p>
+          <p class="caption">Restaurant, cafe, or food brand</p>
+        </button>
+        <button class="card card-clickable" onclick="quickStart('ecommerce')">
+          <p class="card-title" style="font-size: var(--text-sm)">E-Commerce</p>
+          <p class="caption">Online store or retail brand</p>
+        </button>
+        <button class="card card-clickable" onclick="quickStart('agency')">
+          <p class="card-title" style="font-size: var(--text-sm)">Agency</p>
+          <p class="caption">Marketing or digital agency brand</p>
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/colour-engine.js"></script>
+  <script src="js/presets.js"></script>
+  <script src="js/generator.js"></script>
+  <script>
+    let currentMode = 'ecosystem';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Populate industry dropdown
+      const select = document.getElementById('industry-select');
+      Presets.list().forEach(ind => {
+        const opt = document.createElement('option');
+        opt.value = ind.id;
+        opt.textContent = ind.label;
+        select.appendChild(opt);
+      });
+    });
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+      });
+    }
+
+    function handleGenerate() {
+      const name = document.getElementById('brand-name').value.trim();
+      const brief = document.getElementById('brand-brief').value.trim();
+      const industryOverride = document.getElementById('industry-select').value;
+
+      if (!name && !brief) {
+        Router.toast('Enter a brand name or brief to generate', 'warning');
+        return;
+      }
+
+      // Generate
+      const draft = Generator.generate(brief, name, currentMode);
+
+      // Apply industry override if set
+      if (industryOverride) {
+        const preset = Presets.get(industryOverride);
+        draft.industry = industryOverride;
+        draft.voice.description = preset.voice;
+        draft.voice.dos = [...preset.dos];
+        draft.voice.donts = [...preset.donts];
+        draft.strategy.pillars = [...preset.pillars];
+        draft.strategy.contentTypes = preset.contentMix.map(ct => ({ ...ct }));
+        draft.strategy.platforms = [...preset.platforms];
+        draft.strategy.captionRange = { ...preset.captionRange };
+        draft.strategy.fixedHashtags = [...preset.hashtagStems];
+
+        if (currentMode === 'ecosystem') {
+          const core = Config.cores[preset.ecosystemCore] || Config.cores[0];
+          const colours = ColourEngine.deriveFromCore(core.hex);
+          draft.colours = { primary: colours.primary, secondary: colours.secondary, accent: colours.accent };
+          draft.coreIndex = preset.ecosystemCore;
+          draft.code = String(preset.ecosystemCore);
+        }
+      }
+
+      // Save as draft and navigate to wizard
+      State.saveDraft(draft);
+      Router.navigate('wizard.html');
+    }
+
+    function quickStart(industryId) {
+      const preset = Presets.get(industryId);
+      document.getElementById('industry-select').value = industryId;
+      document.getElementById('brand-brief').value = `A ${preset.label.toLowerCase()} brand. ${preset.voice}`;
+      document.getElementById('brand-brief').focus();
+    }
+  </script>
+
+</body>
+</html>

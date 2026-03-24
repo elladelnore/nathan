@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DELNORE Brand Engine</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/core.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/engine.css">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="nav">
+    <div class="flex items-center gap-md">
+      <span class="nav-brand">DELNORE <span class="text-accent">Brand Engine</span></span>
+    </div>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link active">Library</a>
+      <a href="generate.html" class="nav-link">New Brand</a>
+    </div>
+    <div class="nav-hamburger">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="page">
+
+    <!-- Header -->
+    <div class="section-header">
+      <div>
+        <h1>Brand Library</h1>
+        <p class="caption" style="margin-top: var(--space-sm)">Generate, manage, and export complete brand packages</p>
+      </div>
+      <a href="generate.html" class="btn btn-primary">+ New Brand</a>
+    </div>
+
+    <!-- Resume Draft Banner -->
+    <div id="draft-banner" class="card hidden" style="border-color: var(--warning); margin-bottom: var(--space-lg);">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="badge badge-warning" style="margin-bottom: var(--space-sm)">Draft in Progress</span>
+          <p class="caption" id="draft-info"></p>
+        </div>
+        <div class="flex gap-sm">
+          <button class="btn btn-outline btn-sm" onclick="discardDraft()">Discard</button>
+          <a href="wizard.html" class="btn btn-warning btn-sm">Resume</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Brand Grid -->
+    <div id="brand-grid" class="grid grid-3">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="empty-state hidden">
+      <div class="empty-state-icon">◇</div>
+      <p class="empty-state-title">No brands yet</p>
+      <p class="empty-state-desc">Generate your first brand package to get started. KoreDNA is loading as a demo.</p>
+      <a href="generate.html" class="btn btn-primary">Generate Brand</a>
+    </div>
+
+  </main>
+
+  <!-- Scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/colour-engine.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+
+      // Load demo brand if first run
+      await State.loadDemoIfEmpty();
+
+      // Show draft banner if exists
+      const draft = State.getDraft();
+      if (draft) {
+        document.getElementById('draft-banner').classList.remove('hidden');
+        document.getElementById('draft-info').textContent =
+          `"${draft.name || 'Untitled'}" — last edited ${State.timeAgo(draft.draftUpdatedAt)}`;
+      }
+
+      // Render brand cards
+      renderBrands();
+    });
+
+    function renderBrands() {
+      const grid = document.getElementById('brand-grid');
+      const empty = document.getElementById('empty-state');
+      const brands = State.getBrandList();
+
+      if (brands.length === 0) {
+        grid.classList.add('hidden');
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.classList.remove('hidden');
+      grid.innerHTML = brands.map(brand => buildBrandCard(brand)).join('');
+    }
+
+    function buildBrandCard(brand) {
+      const primary = brand.colours?.primary || '#09090b';
+      const accent = brand.colours?.accent || '#3b82f6';
+      const secondary = brand.colours?.secondary || '#1a1a1a';
+      const modeBadge = brand.mode === 'ecosystem'
+        ? '<span class="badge badge-accent">Ecosystem</span>'
+        : '<span class="badge badge-neutral">Independent</span>';
+      const industry = brand.industry
+        ? `<span class="badge badge-neutral" style="margin-left:4px">${brand.industry}</span>`
+        : '';
+
+      return `
+        <div class="card card-clickable brand-card" onclick="openBrand('${brand.slug}')">
+          <div class="brand-card-stripe" style="background: linear-gradient(90deg, ${primary}, ${accent}, ${secondary})"></div>
+          <div class="card-header" style="margin-top: var(--space-md)">
+            <div>
+              <h3 class="card-title">${brand.name || 'Untitled'}</h3>
+              <div style="margin-top: var(--space-xs)">${modeBadge}${industry}</div>
+            </div>
+          </div>
+          <div class="brand-card-swatches">
+            <div class="swatch-dot" style="background:${primary}" title="Primary"></div>
+            <div class="swatch-dot" style="background:${accent}" title="Accent"></div>
+            <div class="swatch-dot" style="background:${secondary}" title="Secondary"></div>
+          </div>
+          <div class="card-footer">
+            <span class="caption">${State.timeAgo(brand.updatedAt)}</span>
+            <div class="flex gap-xs">
+              <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation(); exportBrand('${brand.slug}')">Export</button>
+              <button class="btn btn-outline btn-sm" onclick="event.stopPropagation(); editBrand('${brand.slug}')">Edit</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openBrand(slug) {
+      State.setActiveBrand(slug);
+      Router.navigate('preview.html?brand=' + slug);
+    }
+
+    function editBrand(slug) {
+      const brand = State.getBrand(slug);
+      if (brand) {
+        State.saveDraft(brand);
+        State.setActiveBrand(slug);
+        Router.navigate('wizard.html?brand=' + slug);
+      }
+    }
+
+    function exportBrand(slug) {
+      State.setActiveBrand(slug);
+      Router.navigate('export.html?brand=' + slug);
+    }
+
+    function discardDraft() {
+      State.clearDraft();
+      document.getElementById('draft-banner').classList.add('hidden');
+      Router.toast('Draft discarded', 'info');
+    }
+  </script>
+
+</body>
+</html>
